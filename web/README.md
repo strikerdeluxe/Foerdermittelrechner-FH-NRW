@@ -92,8 +92,28 @@ npm test          # Vergleich mit der Python-Version
 npm run build     # erzeugt dist/foerdermittelrechner.html (ohne Passwort)
 ```
 
-Die Seite auf GitHub Pages kommt aus dem Branch `gh-pages` (Datei `index.html`). So wird eine neue Version
-veröffentlicht, auch um das Passwort zu ändern. Das Leerzeichen am Zeilenanfang hält das Passwort in den
+### Automatisch veröffentlichen (GitHub Actions)
+
+Die Seite auf GitHub Pages kommt aus dem Branch `gh-pages` (Datei `index.html`). Der Workflow
+`.github/workflows/web-veroeffentlichen.yml` aktualisiert sie automatisch, sobald im Branch `web-version`
+etwas unter `web/` geändert wird:
+
+1. Er führt `npm test` aus. Schlägt ein Vergleich mit der Python-Version fehl, wird nichts veröffentlicht.
+2. Er baut die passwortgeschützte Fassung mit dem Passwort aus dem Repository-Secret `FMR_PASSWORT`.
+3. Er legt sie als `index.html` in den Branch `gh-pages`. Nach 1–2 Minuten ist sie online.
+
+Einmalig einrichten: unter *Settings → Secrets and variables → Actions → New repository secret* das Secret
+`FMR_PASSWORT` mit dem Passwort der Seite anlegen. Ohne dieses Secret bricht der Workflow ab und veröffentlicht nichts.
+
+Passwort ändern: Secret `FMR_PASSWORT` aktualisieren, dann unter *Actions* beim letzten Lauf von
+„Web-Version veröffentlichen“ *Re-run all jobs* wählen.
+
+Hinweis: Bei jeder Veröffentlichung entsteht ein neuer Schlüssel. Wer „Auf diesem Gerät angemeldet bleiben“
+gewählt hat, gibt das Passwort danach einmal neu ein.
+
+### Von Hand veröffentlichen
+
+Ohne GitHub Actions geht es auch lokal. Das Leerzeichen am Zeilenanfang hält das Passwort in den
 meisten Shells aus dem Verlauf heraus:
 
 ```bash
