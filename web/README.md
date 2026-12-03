@@ -19,7 +19,7 @@ Das Passwort selbst steht weder in der Datei noch im Repository.
 
 ## Funktionen
 
-- Parameter: Gesamtsumme, Mindestbetrag je Kommune, Sockelbetrag in Prozent
+- Parameter: Gesamtsumme, Mindestbetrag je Kommune, Sockelbetrag in Prozent, Schalter „Wert 2026 berücksichtigen“
 - Kommunen eintragen, bearbeiten und löschen (mit Rückgängig), optional mit Wert 2026
 - Excel-Import (.xlsx) per Auswahl oder Drag & Drop, Import-Vorlage zum Herunterladen
 - Ergebnis mit Übersicht, Verteilungsbalken je Kommune und Berechnungsprotokoll je Runde
@@ -40,18 +40,30 @@ Ist er gefüllt, erhält die Kommune am Ende mindestens diesen Betrag:
 
 Ohne Werte 2026 entfällt die Schlussrunde, und die Ergebnisse entsprechen exakt der Desktop-Version.
 
+### Schalter „Wert 2026 berücksichtigen“
+
+Unter „Parameter“ lässt sich die Schlussrunde ein- und ausschalten (Standard: eingeschaltet).
+
+- **Eingeschaltet:** Berechnung wie oben beschrieben.
+- **Ausgeschaltet:** Die erfassten Werte 2026 bleiben in der Kommunen-Tabelle stehen, fließen aber nicht in die Verteilung ein.
+  Die Ergebnisse entsprechen dann exakt der Desktop-Version. Im Ergebnis steht ein Hinweis, welche Kommunen ohne die
+  Schlussrunde weniger als ihren Wert 2026 erhalten und wie viel das zusammen ausmacht.
+- Die Einstellung wird mit den übrigen Eingaben im Browser gespeichert. Excel-Export und Text für die Zwischenablage
+  vermerken, ob der Wert 2026 berücksichtigt wurde (nur wenn Werte 2026 erfasst sind).
+
 ## Gleiche Ergebnisse wie die Desktop-Version
 
 Der Rechenkern ist eine 1:1-Übertragung von `foerdermittel_rechner.py`. Auch die Summation
 (paarweise wie in NumPy/pandas) und die Rundung (bei genau 50 Cent zur geraden Zahl) sind nachgebildet.
-Dadurch liefert die Web-Version ohne Werte 2026 bei gleichen Eingaben bitgenau dieselben Beträge.
+Dadurch liefert die Web-Version ohne Werte 2026 (oder mit ausgeschaltetem Schalter) bei gleichen Eingaben bitgenau dieselben Beträge.
 Das prüft `npm test`: 38 Fälle (Beispieldaten, Grenzfälle, Zufallsdaten mit bis zu 396 Kommunen) werden
 mit dem Python-Original gerechnet und mit der Web-Version verglichen. Die Schlussrunde Wert 2026 wird
-zusätzlich gegen eine unabhängige Python-Umsetzung geprüft (`test/reference_2026.py`, 21 Fälle).
+zusätzlich gegen eine unabhängige Python-Umsetzung geprüft (`test/reference_2026.py`, 21 Fälle). Dieselben
+21 Fälle werden außerdem mit ausgeschaltetem Schalter gerechnet und bitgenau mit dem Python-Original verglichen.
 
 Unterschiede zur Desktop-Version:
 
-- Die Schlussrunde Wert 2026 (siehe oben).
+- Die Schlussrunde Wert 2026 (siehe oben), abschaltbar.
 
 - Zahlen werden im deutschen Format eingegeben und angezeigt (`500.000` = fünfhunderttausend).
 - Im Status „Wert aus Runde 1 (…)“ steht der Betrag im deutschen Format.
@@ -67,7 +79,7 @@ Unterschiede zur Desktop-Version:
 | `gate.html` | Passwortabfrage, in die `build.mjs` die verschlüsselte Anwendung einsetzt |
 | `test/reference.py` | rechnet die Testfälle mit `foerdermittel_rechner.py` |
 | `test/compare.mjs` | vergleicht die Web-Version bitgenau mit den Python-Ergebnissen |
-| `test/reference_2026.py`, `test/compare_2026.mjs` | dasselbe für die Schlussrunde Wert 2026 |
+| `test/reference_2026.py`, `test/compare_2026.mjs` | dasselbe für die Schlussrunde Wert 2026, auch mit ausgeschaltetem Schalter |
 
 ## Bauen, prüfen, veröffentlichen
 

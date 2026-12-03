@@ -122,6 +122,18 @@ h2,.h2{font:600 19px/1.2 var(--font-display);margin:0;text-wrap:balance}
 .grundlage dl>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:14px}
 .grundlage dt{color:var(--muted)}
 .grundlage dd{margin:0;font-weight:500;font-variant-numeric:tabular-nums;text-align:right}
+.grundlage dd .muted{font-weight:400}
+
+/* Schalter (Checkbox mit role="switch") */
+.option{display:grid;gap:4px;padding-top:14px;border-top:1px solid var(--line)}
+.option .hint{padding-left:46px}
+.switch{position:relative;display:inline-flex;align-items:center;gap:10px;width:fit-content;min-height:28px;font-size:14px;font-weight:500;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.switch input{position:absolute;left:0;top:50%;width:36px;height:20px;margin:-10px 0 0;opacity:0;pointer-events:none}
+.switch-track{position:relative;flex:none;width:36px;height:20px;border-radius:999px;background:var(--muted);transition:background-color .15s}
+.switch-track::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--surface);transition:transform .15s,background-color .15s}
+.switch input:checked+.switch-track{background:var(--accent)}
+.switch input:checked+.switch-track::after{transform:translateX(16px);background:var(--accent-ink)}
+.switch input:focus-visible+.switch-track{outline:2px solid var(--accent);outline-offset:2px}
 
 /* Kommunen */
 .note{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:0 0 14px;padding:10px 14px;border-radius:6px;background:var(--info-soft);font-size:14px}
@@ -186,6 +198,8 @@ h2,.h2{font:600 19px/1.2 var(--font-display);margin:0;text-wrap:balance}
 .warn{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-radius:6px;background:var(--warn-soft);font-size:14px}
 .warn .ic{color:var(--warn);margin-top:2px}
 .warn p{margin:0}
+.warn.info{background:var(--w26-soft)}
+.warn.info .ic{color:var(--w26)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:18px 0 0;font-size:12.5px;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .sw{width:11px;height:11px;border-radius:2px;flex:none}
@@ -265,6 +279,7 @@ dialog.dlg::backdrop{background:var(--scrim)}
     <symbol id="i-del" viewBox="0 0 16 16"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
     <symbol id="i-copy" viewBox="0 0 16 16"><path d="M6 5.5h6.5a.5.5 0 0 1 .5.5v6.5a.5.5 0 0 1-.5.5H6a.5.5 0 0 1-.5-.5V6a.5.5 0 0 1 .5-.5ZM10.5 5.5V3.5a.5.5 0 0 0-.5-.5H3.5a.5.5 0 0 0-.5.5V10a.5.5 0 0 0 .5.5h2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
     <symbol id="i-warn" viewBox="0 0 16 16"><path d="M8 2.2 14.2 13H1.8Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 6.5v3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="11.3" r=".8" fill="currentColor"/></symbol>
+    <symbol id="i-info" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 7.2v4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="4.9" r=".8" fill="currentColor"/></symbol>
     <symbol id="i-chev" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-x" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
   </defs>
@@ -304,6 +319,14 @@ dialog.dlg::backdrop{background:var(--scrim)}
             <div class="unit"><input class="input num" id="p-sockel" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="h-sockel e-sockel"><span>%</span></div>
             <p class="hint" id="h-sockel">Anteil am Förderwert 2019</p>
             <p class="field-error" id="e-sockel" hidden></p>
+          </div>
+          <div class="option">
+            <label class="switch">
+              <input type="checkbox" id="p-mit2026" role="switch" aria-describedby="h-mit2026" checked>
+              <span class="switch-track" aria-hidden="true"></span>
+              <span>Wert 2026 berücksichtigen</span>
+            </label>
+            <p class="hint" id="h-mit2026">Keine Kommune erhält weniger als ihren Wert 2026.</p>
           </div>
         </form>
         <div class="grundlage">
@@ -402,7 +425,7 @@ dialog.dlg::backdrop{background:var(--scrim)}
     </details>
 
     <footer class="foot">
-      <p>Fördermittel-Verteilungsrechner · Web-Version 0.9 · © 2025 Marco Benta · MIT-Lizenz</p>
+      <p>Fördermittel-Verteilungsrechner · Web-Version 0.9.1 · © 2025 Marco Benta · MIT-Lizenz</p>
       <p>Die Berechnung läuft vollständig in Ihrem Browser. Ergebnisse sind nicht rechtsverbindlich und sollten fachlich geprüft werden.</p>
       <button class="btn btn-small" type="button" id="btn-abmelden" hidden>Auf diesem Gerät abmelden</button>
     </footer>
@@ -419,7 +442,7 @@ dialog.dlg::backdrop{background:var(--scrim)}
 Multiplikator = Restbudget ÷ Kinder U3 gesamt
 U3-Anteil = Kinder U3 × Multiplikator</span></p></li>
       <li><h3>Mindestbetrag prüfen, Runde für Runde</h3><p>Liegt die Zwischensumme (Sockelbetrag + U3-Anteil) einer Kommune unter dem Mindestbetrag, wird sie auf den Mindestbetrag festgesetzt. Hatte sie in Runde 1 bereits mindestens den Mindestbetrag erreicht, behält sie stattdessen ihren Wert aus Runde 1. Das übrige Budget wird in der nächsten Runde auf die verbleibenden Kommunen neu verteilt, bis keine Kommune mehr unter den Mindestbetrag fällt (höchstens 10 Runden).</p></li>
-      <li><h3>Schlussrunde: Wert 2026</h3><p>Ist für eine Kommune ein Wert 2026 eingetragen, wird nach Abschluss der Runden geprüft, ob sie mindestens diesen Betrag erhält. Liegt sie darunter, wird sie genau auf ihren Wert 2026 festgesetzt. Das übrige Budget wird auf die nicht festgesetzten Kommunen nach demselben Schlüssel neu verteilt. Fällt dabei eine Kommune unter den Mindestbetrag oder ihren Wert 2026, wird sie auf den höheren der beiden Werte festgesetzt und erneut verteilt, bis keine Kommune mehr darunter fällt.</p></li>
+      <li><h3>Schlussrunde: Wert 2026</h3><p>Ist für eine Kommune ein Wert 2026 eingetragen, wird nach Abschluss der Runden geprüft, ob sie mindestens diesen Betrag erhält. Liegt sie darunter, wird sie genau auf ihren Wert 2026 festgesetzt. Das übrige Budget wird auf die nicht festgesetzten Kommunen nach demselben Schlüssel neu verteilt. Fällt dabei eine Kommune unter den Mindestbetrag oder ihren Wert 2026, wird sie auf den höheren der beiden Werte festgesetzt und erneut verteilt, bis keine Kommune mehr darunter fällt. Mit dem Schalter „Wert 2026 berücksichtigen“ unter „Parameter“ lässt sich die Schlussrunde ausschalten.</p></li>
       <li><h3>Runden und ausgleichen</h3><p>Alle Endbeträge werden auf ganze Euro gerundet; Beträge mit genau 50 Cent zur nächsten geraden Zahl. Die Rundungsdifferenz wird bei der Kommune mit dem höchsten Betrag ausgeglichen, die nicht auf ihren Wert 2026 festgesetzt ist, sodass die Gesamtsumme exakt eingehalten wird.</p></li>
     </ol>
     <p style="margin-top:18px"><strong>Beispiel:</strong> Gesamtsumme 500.000 €, Mindestbetrag 12.500 €, Sockelbetrag 50 %.</p>
@@ -427,7 +450,7 @@ U3-Anteil = Kinder U3 × Multiplikator</span></p></li>
 Kommune B: Wert 2019  5.000 €,  5 Kinder U3 → Sockelbetrag  2.500 €
 Liegt eine Zwischensumme unter 12.500 €, wird die Kommune festgesetzt
 und das Restbudget in Runde 2 auf die übrigen Kommunen verteilt.</span>
-    <p style="margin-top:14px">Ohne Werte 2026 entspricht der Rechenkern der Desktop-Version (foerdermittel_rechner.py) und liefert bei gleichen Eingaben dieselben Beträge. Die Schlussrunde mit dem Wert 2026 gibt es nur in der Web-Version.</p>
+    <p style="margin-top:14px">Ohne Werte 2026 oder mit ausgeschaltetem Schalter „Wert 2026 berücksichtigen“ entspricht der Rechenkern der Desktop-Version (foerdermittel_rechner.py) und liefert bei gleichen Eingaben dieselben Beträge. Die Schlussrunde mit dem Wert 2026 gibt es nur in der Web-Version.</p>
   </div>
   <div class="dlg-foot"><button class="btn btn-primary" type="button" data-close>Verstanden</button></div>
 </dialog>
@@ -439,7 +462,7 @@ und das Restbudget in Runde 2 auf die übrigen Kommunen verteilt.</span>
     <dl class="about-grid">
       <dt>Entwickler</dt><dd>Marco Benta</dd>
       <dt>Kontakt</dt><dd><span class="mono" id="about-mail">marco@dabenta.de</span><button class="btn btn-small" type="button" id="btn-mail-copy">Kopieren</button></dd>
-      <dt>Version</dt><dd>0.9 Web (2026): Rechenkern wie Desktop-Version 0.8, zusätzlich Schlussrunde Wert 2026</dd>
+      <dt>Version</dt><dd>0.9.1 Web (2026): Rechenkern wie Desktop-Version 0.8, zusätzlich Schlussrunde Wert 2026 (abschaltbar)</dd>
     </dl>
     <p class="eyebrow">Verwendete Open-Source-Komponenten</p>
     <ul>
@@ -614,7 +637,9 @@ const Rechner = (() => {
   // ---------- Berechnung (wie FoerdermittelRechner.berechne_verteilung) ----------
   const MAX_RUNDEN = 10;
 
-  function berechne(kommunen, { gesamtsumme, mindestbetrag, sockelProzent }) {
+  // mit2026 = false schaltet die Schlussrunde Wert 2026 aus: Dann rechnet die Web-Version wie die
+  // Desktop-Version, auch wenn Werte 2026 erfasst sind. Ohne Angabe ist sie eingeschaltet.
+  function berechne(kommunen, { gesamtsumme, mindestbetrag, sockelProzent, mit2026 = true }) {
     const rows = kommunen.map((k) => ({
       name: k.name, wert: k.wert, kinder: k.kinder,
       w26: Number.isFinite(k.wert2026) ? k.wert2026 : null,
@@ -681,12 +706,13 @@ const Rechner = (() => {
       }
     }
 
-    // Schlussrunde Wert 2026 (nur Web-Version): Nach der Routine erhält keine Kommune weniger
-    // als ihren Wert 2026. Wer darunter liegt, wird genau auf den Wert 2026 festgesetzt; das übrige
-    // Budget wird auf die nicht festgesetzten Kommunen nach demselben Schlüssel neu verteilt.
+    // Schlussrunde Wert 2026 (nur Web-Version, abschaltbar): Nach der Routine erhält keine Kommune
+    // weniger als ihren Wert 2026. Wer darunter liegt, wird genau auf den Wert 2026 festgesetzt; das
+    // übrige Budget wird auf die nicht festgesetzten Kommunen nach demselben Schlüssel neu verteilt.
     // Fällt dabei eine Kommune unter Mindestbetrag oder Wert 2026, wird sie auf den höheren der
     // beiden Werte festgesetzt und erneut verteilt, bis keine Kommune mehr darunter fällt.
-    const hat2026 = rows.some((r) => r.w26 !== null);
+    const werte2026 = rows.some((r) => r.w26 !== null);
+    const hat2026 = mit2026 && werte2026;
     const untergrenze = (r) => (r.w26 !== null && r.w26 > mindestbetrag ? r.w26 : mindestbetrag);
     if (hat2026) {
       let r2 = runden.length + 1;
@@ -803,9 +829,20 @@ const Rechner = (() => {
         (Number.isInteger(gesamtsumme) ? '' : ' Rundungsdifferenzen werden nur in ganzen Euro ausgeglichen. Geben Sie die Gesamtsumme deshalb in ganzen Euro an.'));
     }
 
+    // Vergleich bei ausgeschalteter Schlussrunde: Wer liegt unter seinem Wert 2026? (ändert keine Beträge)
+    let vergleich2026 = null;
+    if (werte2026 && !mit2026) {
+      const unter = rows.filter((r) => r.w26 !== null && r.endbetrag < r.w26);
+      vergleich2026 = {
+        mitWert: rows.filter((r) => r.w26 !== null).length,
+        unter: unter.map((r) => ({ name: r.name, endbetrag: r.endbetrag, w26: r.w26 })),
+        fehlbetrag: npSum(unter.map((r) => r.w26 - r.endbetrag)),
+      };
+    }
+
     return {
-      params: { gesamtsumme, mindestbetrag, sockelProzent },
-      rows, runden, abgeschlossen, hat2026,
+      params: { gesamtsumme, mindestbetrag, sockelProzent, mit2026 },
+      rows, runden, abgeschlossen, hat2026, werte2026, vergleich2026,
       rundung: { summeVor, summeNach, differenz: differenzRundung, ausgleich },
       validierung: { soll: gesamtsumme, ist, differenz, ok: validierungOk },
       hinweise,
@@ -938,9 +975,12 @@ const Rechner = (() => {
     ws.getCell('B6').value = 'Sockelbetrag:';
     ws.getCell('C6').value = pyFloatStr(sockelProzent * 100) + '%';
 
-    if (erg.hat2026) {
+    // Einstellung zum Wert 2026 dokumentieren, sobald Werte 2026 erfasst sind
+    if (erg.werte2026) {
       ws.getCell('B7').value = 'Wert 2026:';
-      ws.getCell('C7').value = 'Schlussrunde: keine Kommune unter ihrem Wert 2026';
+      ws.getCell('C7').value = erg.hat2026
+        ? 'Schlussrunde: keine Kommune unter ihrem Wert 2026'
+        : 'nicht berücksichtigt (Schlussrunde ausgeschaltet)';
     }
 
     // Spalten wie in der Desktop-Version; „Wert 2026“ nur, wenn Werte 2026 erfasst sind
@@ -996,7 +1036,7 @@ const Rechner = (() => {
     ws.getCell('A3').font = { name: 'Calibri', size: 11, bold: true };
     ws.getCell('A4').value = '1. Tragen Sie die Daten der Kommunen in die Tabelle ein.';
     ws.getCell('A5').value = '2. Speichern Sie die Datei und importieren Sie sie im Programm.';
-    ws.getCell('A6').value = '3. Die Spalte „Wert 2026 (€)“ ist freiwillig. Ist sie gefüllt, erhält die Kommune mindestens diesen Betrag.';
+    ws.getCell('A6').value = '3. Die Spalte „Wert 2026 (€)“ ist freiwillig. Ist sie gefüllt und „Wert 2026 berücksichtigen“ eingeschaltet, erhält die Kommune mindestens diesen Betrag.';
     kopfzeile(ws, 8, ['Kommune', 'Wert 2019 (€)', 'Kinder U3 im SGB-II-Bezug', 'Wert 2026 (€)']);
     ws.getCell('A9').value = 'Stadt Beispiel';
     ws.getCell('B9').value = 50000;
@@ -1017,6 +1057,7 @@ const Rechner = (() => {
     L.push(`Gesamtsumme: ${eur2(gesamtsumme).replace(' ', ' ')}`);
     L.push(`Mindestbetrag: ${eur2(mindestbetrag).replace(' ', ' ')}`);
     L.push(`Sockelbetrag: ${pct}%`);
+    if (erg.werte2026) L.push(`Wert 2026: ${erg.hat2026 ? 'berücksichtigt (keine Kommune unter ihrem Wert 2026)' : 'nicht berücksichtigt'}`);
     L.push('');
     const m26 = erg.hat2026;
     const w26Text = (r) => (r.w26 === null ? '–' : NF0.format(r.w26));
@@ -1062,6 +1103,7 @@ const Rechner = (() => {
 
   const state = {
     params: { gesamt: '500.000', mindest: '12.500', sockel: '50' },
+    mit2026: true,
     kommunen: [],
     beispiel: false,
     editId: null,
@@ -1073,6 +1115,7 @@ const Rechner = (() => {
     try {
       localStorage.setItem(KEY, JSON.stringify({
         params: state.params,
+        mit2026: state.mit2026,
         kommunen: state.kommunen.map(({ name, wert, kinder, wert2026 }) => ({ name, wert, kinder, wert2026 })),
         beispiel: state.beispiel,
       }));
@@ -1091,6 +1134,7 @@ const Rechner = (() => {
         && (k.wert2026 === undefined || k.wert2026 === null || Number.isFinite(k.wert2026));
       state.kommunen = d.kommunen.filter(ok).map(mitId);
       for (const key of ['gesamt', 'mindest', 'sockel']) if (typeof d.params[key] === 'string') state.params[key] = d.params[key];
+      state.mit2026 = d.mit2026 !== false; // ältere Speicherstände: eingeschaltet wie bisher
       state.beispiel = !!d.beispiel;
       return true;
     } catch (e) { return false; }
@@ -1240,7 +1284,7 @@ const Rechner = (() => {
     else if (m < 0) errors.mindest = 'Der Mindestbetrag darf nicht negativ sein.';
     if (!Number.isFinite(s)) errors.sockel = 'Bitte eine Zahl zwischen 0 und 100 eingeben.';
     else if (s < 0 || s > 100) errors.sockel = 'Bitte einen Wert zwischen 0 und 100 eingeben.';
-    return { ok: Object.keys(errors).length === 0, errors, werte: { gesamtsumme: g, mindestbetrag: m, sockelProzent: s / 100 } };
+    return { ok: Object.keys(errors).length === 0, errors, werte: { gesamtsumme: g, mindestbetrag: m, sockelProzent: s / 100, mit2026: state.mit2026 } };
   }
   function zeigeParameterFehler(errors) {
     for (const key of Object.keys(PF)) {
@@ -1267,6 +1311,11 @@ const Rechner = (() => {
     });
   }
   $('form-params').addEventListener('submit', (e) => e.preventDefault());
+  $('p-mit2026').addEventListener('change', (e) => {
+    state.mit2026 = e.target.checked;
+    speichernBald();
+    neuBerechnen();
+  });
 
   // ---------- Kommunen ----------
   const KF = { name: $('k-name'), wert: $('k-wert'), kinder: $('k-kinder'), w26: $('k-w26') };
@@ -1518,9 +1567,14 @@ const Rechner = (() => {
     $('g-kinder').textContent = R.zahl(R.npSum(ks.map((k) => k.kinder)));
     $('g-sockel').textContent = p.errors.sockel ? '–' : R.eur2(R.npSum(ks.map((k) => k.wert * p.werte.sockelProzent)));
     const mit26 = ks.filter((k) => k.wert2026 !== null);
-    $('g-w26').textContent = mit26.length
-      ? R.eur2(R.npSum(mit26.map((k) => k.wert2026))) + (mit26.length < ks.length ? ` (${R.zahl(mit26.length)} von ${R.zahl(ks.length)})` : '')
-      : '–';
+    if (!mit26.length) $('g-w26').textContent = '–';
+    else if (!state.mit2026) $('g-w26').innerHTML = '<span class="muted">nicht berücksichtigt</span>';
+    else $('g-w26').textContent = R.eur2(R.npSum(mit26.map((k) => k.wert2026))) + (mit26.length < ks.length ? ` (${R.zahl(mit26.length)} von ${R.zahl(ks.length)})` : '');
+    $('h-mit2026').textContent = !mit26.length
+      ? 'Für keine Kommune ist ein Wert 2026 eingetragen.'
+      : state.mit2026
+        ? 'Keine Kommune erhält weniger als ihren Wert 2026.'
+        : 'Aus: Die Werte 2026 fließen nicht in die Verteilung ein.';
   }
 
   function zeigeLeer(text) {
@@ -1537,18 +1591,19 @@ const Rechner = (() => {
 
   const pctText = (x) => new Intl.NumberFormat('de-DE', { maximumFractionDigits: 4 }).format(x * 100) + ' %';
 
-  function balken(r, maxEnd, mindest) {
+  function balken(r, maxEnd, mindest, mit26) {
     const end = Math.max(r.endbetrag, 0);
     const sockel = Math.max(0, Math.min(r.sockel, end));
     const fest = r.art === 'mindest' || r.art === 'w2026';
     const u3 = fest ? Math.max(0, Math.min(r.u3, end - sockel)) : Math.max(0, end - sockel);
     const auf = fest ? Math.max(0, end - sockel - u3) : 0;
     const w = (v) => (Math.min(v, maxEnd) / maxEnd * 100).toFixed(3) + '%';
+    const w26 = mit26 ? r.w26 : null; // ausgeschaltet: keine Markierung für den Wert 2026
     const teile = [`Sockelbetrag ${R.eur0(sockel)}`, `U3-Anteil ${R.eur0(u3)}`];
     if (auf > 0) teile.push(`Aufstockung ${R.eur0(auf)}`);
-    if (r.w26 !== null) teile.push(`Wert 2026 ${R.eur0(r.w26)}`);
+    if (w26 !== null) teile.push(`Wert 2026 ${R.eur0(w26)}`);
     const tick = mindest > 0 && mindest <= maxEnd ? `<i style="left:${w(mindest)}"></i>` : '';
-    const tick26 = r.w26 !== null && r.w26 > 0 ? `<i class="w" style="left:${w(r.w26)}"></i>` : '';
+    const tick26 = w26 !== null && w26 > 0 ? `<i class="w" style="left:${w(w26)}"></i>` : '';
     const aufKlasse = r.art === 'w2026' ? 's-w26' : 's-auf';
     return `<div class="dist" role="img" aria-label="${esc(teile.join(', '))}"><div class="seg"><span class="s-sockel" style="width:${w(sockel)}"></span><span class="s-u3" style="width:${w(u3)}"></span>${auf > 0 ? `<span class="${aufKlasse}" style="width:${w(auf)}"></span>` : ''}</div>${tick}${tick26}</div>`;
   }
@@ -1600,14 +1655,24 @@ const Rechner = (() => {
       : '';
 
     const w = $('r-warnings');
-    w.hidden = erg.hinweise.length === 0;
-    w.innerHTML = erg.hinweise.map((h) => `<div class="warn"><svg class="ic" aria-hidden="true"><use href="#i-warn"/></svg><p>${esc(h)}</p></div>`).join('');
+    const notizen = erg.hinweise.map((h) => `<div class="warn"><svg class="ic" aria-hidden="true"><use href="#i-warn"/></svg><p>${esc(h)}</p></div>`);
+    const v = erg.vergleich2026;
+    if (v) {
+      const n = v.unter.length;
+      const namen = v.unter.slice(0, 5).map((k) => `${k.name} (${R.eur0(k.endbetrag)} statt ${R.eur0(k.w26)})`).join(', ') + (n > 5 ? ` und ${n - 5} weitere` : '');
+      const text = '„Wert 2026 berücksichtigen“ ist ausgeschaltet. ' + (n
+        ? (n === 1 ? 'Eine Kommune erhält' : `${R.zahl(n)} Kommunen erhalten`) + ' weniger als ihren Wert 2026' + (n > 1 ? ` (zusammen ${R.eur0(v.fehlbetrag)} weniger)` : '') + `: ${namen}.`
+        : `${v.mitWert === 1 ? 'Die Kommune mit Wert 2026 erhält' : `Alle ${R.zahl(v.mitWert)} Kommunen mit Wert 2026 erhalten`} trotzdem mindestens diesen Betrag.`);
+      notizen.unshift(`<div class="warn info"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><p>${esc(text)}</p></div>`);
+    }
+    w.hidden = notizen.length === 0;
+    w.innerHTML = notizen.join('');
 
     $('lg-w26').hidden = n26 === 0;
     $('lg-tick26').hidden = !hat2026;
     const kopf = ['Kommune', 'Wert 2019', 'Kinder U3', ...(hat2026 ? ['Wert 2026'] : []), 'Sockelbetrag', 'U3-Anteil', 'Zwischensumme', 'Endbetrag', 'Verteilung', 'Status'];
     $('r-head').innerHTML = `<tr>${kopf.map((h, i) => `<th scope="col"${i > 0 && i < kopf.length - 2 ? ' class="r"' : ''}>${h}</th>`).join('')}</tr>`;
-    const maxEnd = Math.max(1, ...rows.map((r) => r.endbetrag), ...rows.map((r) => r.w26 || 0));
+    const maxEnd = Math.max(1, ...rows.map((r) => r.endbetrag), ...(hat2026 ? rows.map((r) => r.w26 || 0) : []));
     const zelle26 = (r) => (hat2026 ? `<td class="r">${r.w26 === null ? '<span class="muted">–</span>' : R.eur0(r.w26)}</td>` : '');
     $('r-body').innerHTML = rows.map((r) => `<tr>
       <td class="name">${esc(r.name)}</td>
@@ -1617,7 +1682,7 @@ const Rechner = (() => {
       <td class="r">${R.eur2(r.u3)}</td>
       <td class="r">${R.eur2(r.zwischensumme)}</td>
       <td class="r strong">${R.eur0(r.endbetrag)}</td>
-      <td>${balken(r, maxEnd, params.mindestbetrag)}</td>
+      <td>${balken(r, maxEnd, params.mindestbetrag, hat2026)}</td>
       <td>${statusChips(r)}</td></tr>`).join('');
     const summe26 = hat2026 ? `<td class="r">${R.eur0(R.npSum(rows.filter((r) => r.w26 !== null).map((r) => r.w26)))}</td>` : '';
     $('r-foot').innerHTML = `<tr><td>Summe</td><td class="r">${R.eur0(R.npSum(rows.map((r) => r.wert)))}</td><td class="r">${R.zahl(R.npSum(rows.map((r) => r.kinder)))}</td>${summe26}
@@ -1698,6 +1763,7 @@ const Rechner = (() => {
   // ---------- Start ----------
   if (!laden()) { state.kommunen = beispielKommunen(); state.beispiel = true; }
   for (const [key, input] of Object.entries(PF)) input.value = state.params[key];
+  $('p-mit2026').checked = state.mit2026;
   renderKommunen();
   neuBerechnen();
   downloads();

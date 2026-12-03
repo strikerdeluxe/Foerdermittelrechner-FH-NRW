@@ -198,9 +198,21 @@ def main():
             rows.append({k: (float(row[k]) if k not in ('Name', 'Status', 'Art', 'Runde') else (int(row[k]) if k == 'Runde' else row[k]))
                          for k in ['Name', 'Status', 'Art', 'Runde', 'Sockelbetrag', 'U3_Anteil', 'Zwischensumme',
                                    'Endbetrag', 'Endbetrag_vor_Rundung', 'Erste_Berechnung']})
+        # Schalter „Wert 2026 berücksichtigen“ aus: Ergebnis muss dem Original (Desktop-Version) entsprechen,
+        # obwohl Werte 2026 erfasst sind
+        orig = original(kommunen, gesamt, mindest, sockel)
+        ohne = []
+        for _, row in orig.iterrows():
+            ohne.append({k: (float(row[k]) if k not in ('Name', 'Status', 'Runde') else (int(row[k]) if k == 'Runde' else row[k]))
+                         for k in ['Name', 'Status', 'Runde', 'Sockelbetrag', 'U3_Anteil', 'Zwischensumme',
+                                   'Endbetrag', 'Endbetrag_vor_Rundung', 'Erste_Berechnung']})
+        unter_2026 = [i for i, (_, _, _, w26) in enumerate(kommunen) if w26 is not None and orig.loc[i, 'Endbetrag'] < w26]
         out.append({'titel': titel, 'gesamt': gesamt, 'mindest': mindest, 'sockel': sockel,
                     'kommunen': [{'name': n, 'wert': w, 'kinder': k, 'wert2026': w26} for n, w, k, w26 in kommunen],
-                    'erwartet': rows})
+                    'erwartet': rows,
+                    'erwartet_ohne_2026': ohne,
+                    'unter_2026_ohne': unter_2026,
+                    'fehlbetrag_ohne': float(sum(kommunen[i][3] - orig.loc[i, 'Endbetrag'] for i in unter_2026))})
 
     # Ohne Wert 2026 muss das Ergebnis exakt dem Original entsprechen
     ohne = [(n, w, k, None) for n, w, k, _ in beispiel]
