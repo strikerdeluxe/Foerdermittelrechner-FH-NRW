@@ -1,0 +1,96 @@
+# Baut die passwortgeschützte Web-Version und veröffentlicht sie auf GitHub Pages (Branch gh-pages).
+#
+# Läuft automatisch bei jeder Änderung unter web/ im Branch web-version. Vor dem Veröffentlichen
+# laufen alle Vergleichstests mit der Python-Version (npm test); schlägt einer fehl, bleibt die
+# Online-Seite unverändert.
+#
+# Voraussetzung: Repository-Secret FMR_PASSWORT mit dem Passwort der Seite
+# (Settings → Secrets and variables → Actions). Ohne dieses Secret wird nichts veröffentlicht.
+# Passwort ändern: Secret aktualisieren, dann beim letzten Lauf unter „Actions“ „Re-run all jobs“ wählen.
+name: Web-Version veröffentlichen
+
+on:
+  push:
+    branches: [web-version]
+    paths: ['web/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: web-veroeffentlichen
+  cancel-in-progress: false
+
+jobs:
+  veroeffentlichen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Passwort-Secret prüfen
+        env:
+          FMR_PASSWORT: ${{ secrets.FMR_PASSWORT }}
+        run: |
+          if [ -z "$FMR_PASSWORT" ]; then
+            echo "::error title=Passwort fehlt::Das Repository-Secret FMR_PASSWORT ist nicht angelegt (Settings → Secrets and variables → Actions). Ohne Passwort wird nichts veröffentlicht."
+            exit 1
+          fi
+
+      - name: Quellcode holen
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Abhängigkeiten installieren
+        run: |
+          python -m pip install -r requirements.txt
+          npm ci --ignore-scripts --prefix web
+
+      - name: Vergleich mit der Python-Version (npm test)
+        working-directory: web
+        run: npm test
+
+      - name: Passwortgeschützte Fassung bauen
+        working-directory: web
+        env:
+          FMR_PASSWORT: ${{ secrets.FMR_PASSWORT }}
+        run: |
+          node build.mjs
+          datei=dist/foerdermittelrechner-geschuetzt.html
+          test -s "$datei" || { echo "::error::$datei wurde nicht erzeugt."; exit 1; }
+          # Sicherheitsprüfung: Die Anwendung darf nicht im Klartext in der Datei stehen
+          if grep -q 'RECHNER-START' "$datei"; then echo "::error::$datei ist nicht verschlüsselt."; exit 1; fi
+
+      - name: Branch gh-pages holen
+        uses: actions/checkout@v7
+        with:
+          ref: gh-pages
+          path: pages
+
+      - name: Veröffentlichen
+        run: |
+          version=$(node -p "require('./web/package.json').version")
+          cp web/dist/foerdermittelrechner-geschuetzt.html pages/index.html
+          cd pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "feat(web): publish version $version (${GITHUB_SHA::7})"
+          git push origin HEAD:gh-pages
+          {
+            echo "### Web-Version $version veröffentlicht"
+            echo
+            echo "https://strikerdeluxe.github.io/Foerdermittelrechner-FH-NRW/ (Stand ${GITHUB_SHA::7}, sichtbar nach 1–2 Minuten)"
+          } >> "$GITHUB_STEP_SUMMARY"
